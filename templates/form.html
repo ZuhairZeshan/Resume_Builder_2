@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Resume Form</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .preview-box {
+      border: 1px solid #ccc;
+      padding: 1rem;
+      background-color: #f9f9f9;
+    }
+    .input-group .btn-remove {
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body class="container py-5">
+  <h2 class="mb-4">Enter Your Resume Details</h2>
+  <form method="POST" action="/generate" id="resumeForm">
+    <input type="hidden" name="template_id" value="{{ template_id }}">
+    
+    <!-- Basic Info -->
+    <div class="mb-3">
+      <input type="text" name="name" class="form-control" placeholder="Full Name" required>
+    </div>
+    <div class="mb-3">
+      <input type="email" name="email" class="form-control" placeholder="Email" required>
+    </div>
+    <div class="mb-3">
+      <input type="text" name="phone" class="form-control" placeholder="Phone" required>
+    </div>
+
+    <!-- Experience -->
+    <div class="mb-3">
+      <label class="form-label fw-bold">Experience</label>
+      <div id="experience-fields">
+        <div class="input-group mb-2">
+          <textarea name="experience" class="form-control" placeholder="Enter experience"></textarea>
+          <button type="button" class="btn btn-danger btn-remove" onclick="removeField(this)">❌</button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-secondary" onclick="addExperience()">+ Add Experience</button>
+    </div>
+
+    <!-- Skills -->
+    <div class="mb-3">
+      <label class="form-label fw-bold">Skills</label>
+      <div id="skill-fields">
+        <div class="input-group mb-2">
+          <input type="text" name="skills" class="form-control" placeholder="Enter skill">
+          <button type="button" class="btn btn-danger btn-remove" onclick="removeField(this)">❌</button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-secondary" onclick="addSkill()">+ Add Skill</button>
+    </div>
+
+    <!-- Buttons -->
+    <div class="d-flex gap-3 mt-4">
+      <button type="button" class="btn btn-info" onclick="previewResume()">🔍 Preview Resume</button>
+      <button type="submit" class="btn btn-success">⬇️ Generate PDF</button>
+    </div>
+  </form>
+
+  <!-- Resume Preview -->
+  <div class="mt-5">
+    <h4>Live Preview</h4>
+    <div id="resumePreview" class="preview-box"></div>
+  </div>
+
+  <script>
+    function addExperience() {
+      const container = document.createElement('div');
+      container.className = 'input-group mb-2';
+      container.innerHTML = `
+        <textarea name="experience" class="form-control" placeholder="Enter experience"></textarea>
+        <button type="button" class="btn btn-danger btn-remove" onclick="removeField(this)">❌</button>
+      `;
+      document.getElementById("experience-fields").appendChild(container);
+    }
+
+    function addSkill() {
+      const container = document.createElement('div');
+      container.className = 'input-group mb-2';
+      container.innerHTML = `
+        <input type="text" name="skills" class="form-control" placeholder="Enter skill">
+        <button type="button" class="btn btn-danger btn-remove" onclick="removeField(this)">❌</button>
+      `;
+      document.getElementById("skill-fields").appendChild(container);
+    }
+
+    function removeField(button) {
+      button.parentElement.remove();
+    }
+
+    function previewResume() {
+      const form = document.getElementById('resumeForm');
+      const formData = new FormData(form);
+
+      const data = {
+        name: formData.get('name'),
+        email: formData.get('email'),
+        phone: formData.get('phone'),
+        experience: formData.getAll('experience'),
+        skills: formData.getAll('skills'),
+      };
+
+      let html = `<h2>${data.name}</h2>`;
+      html += `<p>Email: ${data.email}</p>`;
+      html += `<p>Phone: ${data.phone}</p>`;
+      html += `<h4>Experience:</h4><ul>${data.experience.map(e => `<li>${e}</li>`).join('')}</ul>`;
+      html += `<h4>Skills:</h4><ul>${data.skills.map(s => `<li>${s}</li>`).join('')}</ul>`;
+
+      document.getElementById('resumePreview').innerHTML = html;
+    }
+  </script>
+</body>
+</html>
